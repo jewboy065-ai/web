@@ -9,6 +9,7 @@ Share your screen, pop out a floating always-on-top window, click once. One or m
 ## Using it
 - **Scan** (or Space) reads the screen once. **Auto** watches the shared window and scans when the content changes and settles (max 1 call per 8s, 60 per page load).
 - ⤢ switches the floating window between compact (small, letter only) and expanded (mode, links, per-model answers).
+- **6** hides / shows the panel (works in the floating window too) when it gets in the way.
 - **Links**: paste up to 3 public URLs (one per line) as extra reference context; the server fetches the text. Private/internal addresses and redirects are blocked.
 
 ## Environment variables (set any 1+ keys; 2+ turns on compare mode)

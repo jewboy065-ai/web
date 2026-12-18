@@ -234,7 +234,11 @@
   });
 
   $('askBtn').addEventListener('click', ask);
-  const onKey = e => { if (e.code === 'Space' && !/^(INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(e.target.tagName)) { e.preventDefault(); ask(); } };
+  const onKey = e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(e.target.tagName)) return;
+    if (e.code === 'Space') { e.preventDefault(); ask(); }
+    else if (e.key === '6') { $('panel').hidden = !$('panel').hidden; }   // 6 = hide / show the panel
+  };
   addEventListener('keydown', onKey);
   modelLine();
   refresh();
