@@ -241,7 +241,7 @@
   });
 
   $('askBtn').addEventListener('click', ask);
-  const onKey = e => { if (e.code === 'Space' && !/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) { e.preventDefault(); ask(); } };
+  const onKey = e => { if ((e.code === 'Space' || e.key === '1') && !/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) { e.preventDefault(); ask(); } };
   addEventListener('keydown', onKey);
   refresh();
 })();
