@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080d">
+<title>Screen Answer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Screen Answer</h1>
+
+  <div class="steps">
+    <button id="shareBtn" class="glass step"><i id="dotShare"></i>Share screen</button>
+    <button id="pipBtn" class="glass step" disabled><i id="dotPip"></i>Float</button>
+  </div>
+
+  <div id="codeCard" class="glass field" hidden>
+    <input id="code" type="password" placeholder="Access code" autocomplete="off">
+  </div>
+
+  <div id="dock"><section id="panel" class="glass compact">
+    <div class="bar">
+      <button id="askBtn" class="cta" disabled>Scan</button>
+      <button id="autoBtn" class="chip" aria-pressed="false" title="Auto-scan when the screen changes">Auto</button>
+      <button id="sizeBtn" class="chip" title="Compact / expanded">⤢</button>
+    </div>
+    <div id="more">
+      <select id="mode" aria-label="Mode">
+        <option value="abcd">Multiple choice</option>
+        <option value="short">Short answer</option>
+        <option value="explain">Explain screen</option>
+        <option value="custom">Custom…</option>
+      </select>
+      <div id="customWrap"><input id="custom" type="text" placeholder="Ask about the screen"></div>
+      <textarea id="links" rows="2" placeholder="Reference links, one per line (optional)" spellcheck="false"></textarea>
+    </div>
+    <div id="answer"><div id="big"></div><div id="badge"></div><div id="text">Share a window, then Scan.</div></div>
+    <div id="models"></div>
+    <div id="status"></div>
+  </section></div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
