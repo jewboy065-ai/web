@@ -41,7 +41,7 @@ button { cursor: pointer; border: 0; transition: transform .15s ease, filter .15
 button:active:not(:disabled) { transform: scale(.97); }
 button:disabled { opacity: .4; cursor: default; }
 
-.steps { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
+.steps { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 8px; }
 .step { padding: 13px 16px; border-radius: 99px; font-weight: 560; display: flex; align-items: center; justify-content: center; gap: 9px; }
 .step:hover:not(:disabled) { filter: brightness(1.15); }
 .step i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.3); transition: .3s; }

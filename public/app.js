@@ -1,5 +1,7 @@
 (() => {
-  const $ = id => document.getElementById(id);
+  // Cache elements up front: once the panel moves into the floating window, document.getElementById can't find them.
+  const E = {}; document.querySelectorAll('[id]').forEach(e => { E[e.id] = e; });
+  const $ = id => E[id];
   const AUTO_MAX = 60;            // safety cap on auto-scans per page load
   const AUTO_EVERY = 2000;        // ms between screen checks
   const MIN_GAP = 8000;           // ms between automatic API calls
@@ -27,6 +29,7 @@
     const ready = !!track && track.readyState === 'live';
     $('askBtn').disabled = !ready || busy;
     $('pipBtn').disabled = !track;
+    $('vidBtn').disabled = !track;
     $('dotShare').classList.toggle('on', ready);
     $('dotPip').classList.toggle('on', !!pipWin);
     $('autoBtn').setAttribute('aria-pressed', String(auto));
@@ -191,6 +194,51 @@
     }
     busy = false; lastAsk = Date.now(); refresh();
   }
+
+
+  // Video-style floating window: the answer is drawn on a canvas and shown in a normal video Picture-in-Picture.
+  // Video PiP has no real buttons, so its play/pause and next/previous controls are wired to Scan / Auto.
+  let vcanvas = null, vvideo = null, vtimer = null;
+  function wrapText(g, text, maxW, maxLines) {
+    const words = String(text).split(/\s+/), lines = []; let cur = '';
+    for (const w of words) { const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
+    if (cur) lines.push(cur);
+    return lines.slice(0, maxLines);
+  }
+  function drawPip() {
+    const g = vcanvas.getContext('2d'), W = vcanvas.width, H = vcanvas.height;
+    const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#20254a'); bg.addColorStop(1, '#0a0c14');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H); g.textAlign = 'center';
+    const big = $('big').textContent, badge = $('badge').textContent, text = $('text').textContent || $('status').textContent;
+    if (big) {
+      g.fillStyle = '#fff'; g.font = '800 92px -apple-system, system-ui, sans-serif'; g.fillText(big, W / 2, 112);
+      g.font = '600 13px -apple-system, system-ui, sans-serif'; g.fillStyle = '#9fb0ff'; g.fillText(badge, W / 2, 148);
+    } else {
+      g.fillStyle = 'rgba(255,255,255,.8)'; g.font = '15px -apple-system, system-ui, sans-serif';
+      wrapText(g, text, W - 40, 5).forEach((l, i) => g.fillText(l, W / 2, 70 + i * 22));
+    }
+    g.fillStyle = auto ? '#5eead4' : 'rgba(255,255,255,.35)'; g.font = '11px -apple-system, system-ui, sans-serif';
+    g.fillText(busy ? 'working…' : (auto ? 'auto on · play = scan' : 'play = scan'), W / 2, H - 10);
+  }
+  $('vidBtn').addEventListener('click', async () => {
+    try {
+      if (document.pictureInPictureElement) { await document.exitPictureInPicture(); return; }
+      vcanvas = vcanvas || Object.assign(document.createElement('canvas'), { width: 320, height: 180 });
+      drawPip();
+      if (!vvideo) { vvideo = document.createElement('video'); vvideo.muted = true; vvideo.srcObject = vcanvas.captureStream(5); }
+      await vvideo.play();
+      clearInterval(vtimer); vtimer = setInterval(drawPip, 250);
+      const ms = navigator.mediaSession;
+      if (ms) {
+        try { ms.metadata = new MediaMetadata({ title: 'Screen Answer', artist: 'Play = scan' }); } catch {}
+        const scan = () => { ask(); vvideo.play().catch(() => {}); };
+        for (const a of ['play', 'pause', 'nexttrack']) { try { ms.setActionHandler(a, scan); } catch {} }
+        try { ms.setActionHandler('previoustrack', () => setAuto(!auto)); } catch {}
+      }
+      vvideo.addEventListener('leavepictureinpicture', () => clearInterval(vtimer), { once: true });
+      await vvideo.requestPictureInPicture();
+    } catch (e) { setStatus('Video pop-out failed: ' + e.message); }
+  });
 
   $('askBtn').addEventListener('click', ask);
   const onKey = e => { if (e.code === 'Space' && !/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) { e.preventDefault(); ask(); } };
